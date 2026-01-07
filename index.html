@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morigaon Food Hub</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+font-family:'Inter',sans-serif;
+background:#f2f2f2;
+}
+
+/* SPLASH */
+#splash{
+position:fixed;inset:0;
+background:#e23744;
+display:flex;
+align-items:center;
+justify-content:center;
+color:#fff;
+z-index:999;
+animation:hide 1s ease forwards;
+animation-delay:2.5s;
+}
+#splash h1{
+font-size:30px;
+font-weight:700;
+}
+@keyframes hide{
+to{opacity:0;visibility:hidden}
+}
+
+/* HEADER */
+header{
+background:#fff;
+padding:15px;
+box-shadow:0 2px 10px rgba(0,0,0,.08);
+position:sticky;
+top:0;
+z-index:10;
+}
+header h2{
+color:#e23744;
+font-size:22px;
+}
+
+/* SEARCH */
+.search{
+padding:12px;
+}
+.search input{
+width:100%;
+padding:14px;
+border-radius:14px;
+border:none;
+font-size:14px;
+box-shadow:0 3px 10px rgba(0,0,0,.1);
+}
+
+/* CATEGORY */
+.category{
+display:flex;
+gap:10px;
+padding:10px;
+overflow-x:auto;
+}
+.category button{
+background:#fff;
+border:none;
+padding:10px 16px;
+border-radius:25px;
+font-weight:600;
+box-shadow:0 2px 8px rgba(0,0,0,.1);
+}
+
+/* FOOD LIST */
+.foods{
+padding:12px;
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:14px;
+}
+
+.card{
+background:#fff;
+border-radius:18px;
+overflow:hidden;
+box-shadow:0 6px 20px rgba(0,0,0,.12);
+}
+.card img{
+width:100%;
+height:130px;
+object-fit:cover;
+}
+.card-body{
+padding:10px;
+}
+.card-body h4{
+font-size:14px;
+font-weight:600;
+}
+.price{
+color:#28a745;
+font-weight:700;
+margin:4px 0;
+}
+.card-body button{
+margin-top:6px;
+width:100%;
+background:#e23744;
+border:none;
+color:#fff;
+padding:10px;
+border-radius:12px;
+font-weight:600;
+}
+
+/* CART */
+.cart{
+position:fixed;
+bottom:90px;
+right:20px;
+background:#fff;
+padding:10px 16px;
+border-radius:30px;
+box-shadow:0 4px 12px rgba(0,0,0,.2);
+font-weight:600;
+}
+
+/* WHATSAPP */
+.whatsapp{
+position:fixed;
+bottom:20px;
+right:20px;
+background:#25d366;
+color:#fff;
+padding:14px 20px;
+border-radius:30px;
+display:flex;
+gap:10px;
+align-items:center;
+text-decoration:none;
+font-weight:600;
+box-shadow:0 6px 15px rgba(0,0,0,.3);
+}
+</style>
+</head>
+
+<body>
+
+<div id="splash">
+<h1>Morigaon Food Hub</h1>
+</div>
+
+<header>
+<h2>Morigaon Food Hub</h2>
+</header>
+
+<div class="search">
+<input type="text" placeholder="Search for food..." onkeyup="searchFood(this.value)">
+</div>
+
+<div class="category">
+<button onclick="filterFood('all')">All</button>
+<button onclick="filterFood('pizza')">Pizza</button>
+<button onclick="filterFood('chicken')">Chicken</button>
+<button onclick="filterFood('veg')">Veg</button>
+</div>
+
+<div class="foods" id="list"></div>
+
+<div class="cart">
+🛒 <span id="count">0</span>
+</div>
+
+<a class="whatsapp" onclick="orderNow()">
+<i class="fab fa-whatsapp"></i> Order
+</a>
+
+<script>
+let cart=[];
+let foods=[
+{name:"Chicken Pizza",price:500,cat:"pizza",img:"https://images.unsplash.com/photo-1601924582975-7e2f3c4f9b6a"},
+{name:"Paneer Pizza",price:500,cat:"pizza",img:"https://images.unsplash.com/photo-1593560708920-61dd98c46a4e"},
+{name:"Chicken Biryani",price:350,cat:"chicken",img:"https://images.unsplash.com/photo-1604908177522-4026c3f33f2c"},
+{name:"Butter Chicken",price:400,cat:"chicken",img:"https://images.unsplash.com/photo-1589302168068-964664d93dc0"},
+{name:"Veg Thali",price:200,cat:"veg",img:"https://images.unsplash.com/photo-1540189549336-e6e99c3679fe"},
+{name:"French Fries",price:120,cat:"veg",img:"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38"}
+];
+
+function render(list){
+let box=document.getElementById("list");
+box.innerHTML="";
+list.forEach(f=>{
+box.innerHTML+=`
+<div class="card">
+<img src="${f.img}">
+<div class="card-body">
+<h4>${f.name}</h4>
+<div class="price">₹${f.price}</div>
+<button onclick="addCart('${f.name}',${f.price})">Add</button>
+</div>
+</div>`;
+});
+}
+render(foods);
+
+function filterFood(cat){
+if(cat=="all") render(foods);
+else render(foods.filter(f=>f.cat==cat));
+}
+
+function searchFood(q){
+q=q.toLowerCase();
+render(foods.filter(f=>f.name.toLowerCase().includes(q)));
+}
+
+function addCart(name,price){
+cart.push({name,price});
+document.getElementById("count").innerText=cart.length;
+}
+
+function orderNow(){
+if(cart.length==0){alert("Cart empty");return;}
+let msg="Hello Morigaon Food Hub,%0AOrder:%0A";
+cart.forEach(i=>msg+=`${i.name} - ₹${i.price}%0A`);
+window.open("https://wa.me/918011939582?text="+msg);
+}
+</script>
+
+</body>
+</html>
